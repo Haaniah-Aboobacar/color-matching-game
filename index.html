@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo de Correspondência de Cores</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #ff9a9e, #fad0c4, #fbc2eb, #a6c1ee);
+            background-size: 300% 300%;
+            animation: backgroundAnimation 10s ease infinite;
+        }
+        @keyframes backgroundAnimation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        #gameContainer {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 15px;
+        }
+        #colorContainer, #nameContainer {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 20px;
+            gap: 10px;
+        }
+        .colorBox, .nameBox {
+            width: 100px;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        .colorBox {
+            color: white;
+        }
+        .nameBox {
+            background-color: #333;
+            color: white;
+        }
+        #message {
+            font-size: 24px;
+            color: #28a745;
+            margin-top: 10px;
+        }
+        #stars {
+            display: none;
+            margin-top: 20px;
+            font-size: 36px;
+            color: gold;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Jogo de Correspondência de Cores</h1>
+<p>Arraste o nome da cor para o quadrado correspondente.</p>
+
+<div id="gameContainer">
+    <div id="colorContainer">
+        <div class="colorBox" id="red" style="background-color: red;"></div>
+        <div class="colorBox" id="blue" style="background-color: blue;"></div>
+        <div class="colorBox" id="green" style="background-color: green;"></div>
+        <div class="colorBox" id="yellow" style="background-color: yellow; color: black;"></div>
+        <div class="colorBox" id="purple" style="background-color: purple;"></div>
+        <div class="colorBox" id="orange" style="background-color: orange; color: black;"></div>
+        <div class="colorBox" id="pink" style="background-color: pink; color: black;"></div>
+        <div class="colorBox" id="brown" style="background-color: brown;"></div>
+    </div>
+
+    <div id="nameContainer">
+        <div class="nameBox" draggable="true" id="nameRed">Vermelho</div>
+        <div class="nameBox" draggable="true" id="nameBlue">Azul</div>
+        <div class="nameBox" draggable="true" id="nameGreen">Verde</div>
+        <div class="nameBox" draggable="true" id="nameYellow">Amarelo</div>
+        <div class="nameBox" draggable="true" id="namePurple">Roxo</div>
+        <div class="nameBox" draggable="true" id="nameOrange">Laranja</div>
+        <div class="nameBox" draggable="true" id="namePink">Rosa</div>
+        <div class="nameBox" draggable="true" id="nameBrown">Marrom</div>
+    </div>
+
+    <div id="message"></div>
+    <div id="stars">⭐️⭐️⭐️</div>
+</div>
+
+<script>
+    const colorBoxes = document.querySelectorAll('.colorBox');
+    const nameBoxes = document.querySelectorAll('.nameBox');
+    const message = document.getElementById('message');
+    const stars = document.getElementById('stars');
+
+    let correctMatches = 0;
+
+    // Define the correct matches outside of the function for global access
+    const matches = {
+        red: 'nameRed',
+        blue: 'nameBlue',
+        green: 'nameGreen',
+        yellow: 'nameYellow',
+        purple: 'namePurple',
+        orange: 'nameOrange',
+        pink: 'namePink',
+        brown: 'nameBrown'
+    };
+
+    // Enable color boxes to accept dragged elements
+    colorBoxes.forEach(box => {
+        box.addEventListener('dragover', (e) => e.preventDefault());
+        box.addEventListener('drop', checkMatch);
+    });
+
+    // Handle dragging start event for name boxes
+    nameBoxes.forEach(nameBox => {
+        nameBox.addEventListener('dragstart', (e) => {
+            e.dataTransfer.setData('text', e.target.id);
+        });
+    });
+
+    // Check if dragged name box matches the color box
+    function checkMatch(e) {
+        const draggedId = e.dataTransfer.getData('text');
+        const colorId = e.target.id;
+        
+        if (matches[colorId] === draggedId) {
+            e.target.appendChild(document.getElementById(draggedId));
+            correctMatches++;
+            checkWin();
+        } else {
+            message.textContent = 'Tente novamente!';
+            message.style.color = 'red';
+        }
+    }
+
+    // Check if all matches are correct
+    function checkWin() {
+        if (correctMatches === Object.keys(matches).length) {
+            message.textContent = 'Parabéns! Você combinou todas as cores corretamente!';
+            message.style.color = '#28a745';
+            stars.style.display = 'block';
+        }
+    }
+</script>
+
+</body>
+</html>
